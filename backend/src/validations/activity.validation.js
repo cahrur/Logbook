@@ -6,20 +6,27 @@ const dateString = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD');
 
-const createActivitySchema = z.object({
+const activityShape = {
   activity_date: dateString,
   title: z.string().min(2, 'Judul minimal 2 karakter').max(200),
   description: z.string().max(10000).optional().nullable(),
-  category: z.enum(CATEGORY).default('development'),
+  category: z.enum(CATEGORY),
   module_id: z.coerce.number().int().positive().optional().nullable(),
   duration_minutes: z.coerce.number().int().min(0).max(1440).optional().nullable(),
   directive_type: z.enum(DIRECTIVE_TYPE).optional().nullable(),
   directive_from: z.string().trim().max(150).optional().nullable(),
   due_date: dateString.optional().nullable(), // set → jadi tugas dengan tenggat
   completed_at: dateString.optional().nullable(), // set → tugas selesai
+};
+
+const createActivitySchema = z.object({
+  ...activityShape,
+  category: activityShape.category.default('development'),
 });
 
-const updateActivitySchema = createActivitySchema.partial().refine(
+// Built from the default-free shape: Zod v4 applies defaults inside .partial(),
+// which would silently reset omitted fields.
+const updateActivitySchema = z.object(activityShape).partial().refine(
   (data) => Object.keys(data).length > 0,
   { message: 'Tidak ada field yang diubah' }
 );
