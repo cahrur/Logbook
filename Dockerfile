@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: build the frontend (Vite) ----
-FROM node:20-alpine AS frontend
+FROM node:24-alpine AS frontend
 # Must stay "production": Vite bakes NODE_ENV into the bundle, so building with
 # "development" ships React's dev build — which makes StrictMode run effects
 # twice and fires two concurrent /auth/refresh calls, losing the rotation race.
@@ -22,7 +22,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- Stage 2: backend runtime that also serves the built SPA ----
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
